@@ -6,5 +6,12 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS"
-  }
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "whatsapp-trade-db",
+      "database_id": "e97282a9-098d-44eb-ba58-b5b2665fd7c0"
+    }
+  ]
 }
