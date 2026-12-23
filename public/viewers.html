@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Flexify Live Viewers — Analytics</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@500;700&family=Noto+Sans+Tamil:wght@500;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/viewers.css" />
+</head>
+<body>
+  <!-- 4-Digit PIN Lock Screen -->
+  <section id="pin-screen" class="pin-screen" aria-label="PIN Authentication">
+    <div id="pin-card" class="pin-card">
+      <div class="pin-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="pin-title">Flexify Live Viewers</h1>
+      <p class="pin-subtitle">Enter 4-digit PIN to unlock analytics</p>
+
+      <div id="pin-dots" class="pin-dots" aria-label="PIN entry">
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+        <span class="pin-dot"></span>
+      </div>
+
+      <p id="pin-error" class="pin-error" role="alert" aria-live="polite"></p>
+
+      <!-- Mobile & Desktop One-Tap Keypad (also supports physical keyboard!) -->
+      <div class="keypad" role="group" aria-label="Numeric keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-muted" data-key="clear">CLR</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-muted" data-key="back" aria-label="Backspace">&#9003;</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Authenticated Live Analytics Dashboard -->
+  <div id="dashboard" class="dashboard hidden">
+    <header class="dash-header">
+      <div class="dash-header-inner">
+        <div class="dash-brand">
+          <span class="live-pill">
+            <span class="live-dot" aria-hidden="true"></span>
+            LIVE
+          </span>
+          <div>
+            <h1 class="dash-title">Flexify Viewers Analytics</h1>
+            <p id="last-updated" class="dash-meta">Updating...</p>
+          </div>
+        </div>
+
+        <div class="dash-actions">
+          <div class="range-group" role="tablist" aria-label="Date range">
+            <button type="button" class="range-btn active" data-range="today">Today</button>
+            <button type="button" class="range-btn" data-range="7d">7 Days</button>
+            <button type="button" class="range-btn" data-range="30d">30 Days</button>
+            <button type="button" class="range-btn" data-range="all">All Time</button>
+          </div>
+
+          <button type="button" id="refresh-btn" class="icon-btn" title="Refresh now" aria-label="Refresh">
+            &#8635;
+          </button>
+          <button type="button" id="logout-btn" class="logout-btn">Lock</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-main">
+      <!-- Storage status notice (shown only if Cloudflare D1 `DB` binding is not yet attached) -->
+      <div id="storage-notice" class="storage-notice hidden">
+        <strong>Temporary Memory Mode:</strong> Stats are live right now, but will reset if Cloudflare restarts the Worker.
+        For <strong>permanent free storage</strong>, create a D1 Database in Cloudflare Dashboard &rarr; bind it to this Worker with variable name <code>DB</code> (tables auto-create automatically).
+      </div>
+
+      <!-- Row 1: 4 Executive KPI Cards -->
+      <section class="kpi-grid" aria-label="Key metrics">
+        <article class="kpi-card kpi-live">
+          <div class="kpi-label">Active Now (Live)</div>
+          <div id="kpi-active-total" class="kpi-value">0</div>
+          <div class="kpi-split">
+            <span class="split-pill split-lk">LK: <strong id="kpi-active-lk">0</strong></span>
+            <span class="split-pill split-intl">INTL: <strong id="kpi-active-intl">0</strong></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Total Visitors</div>
+          <div id="kpi-visitors-total" class="kpi-value">0</div>
+          <div class="kpi-split">
+            <span class="split-pill split-lk">LK: <strong id="kpi-visitors-lk">0</strong></span>
+            <span class="split-pill split-intl">INTL: <strong id="kpi-visitors-intl">0</strong></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">WhatsApp Clicks</div>
+          <div id="kpi-clicks-total" class="kpi-value">0</div>
+          <div class="kpi-split">
+            <span class="split-pill split-lk">LK: <strong id="kpi-clicks-lk">0</strong></span>
+            <span class="split-pill split-intl">INTL: <strong id="kpi-clicks-intl">0</strong></span>
+          </div>
+        </article>
+
+        <article class="kpi-card">
+          <div class="kpi-label">Click Rate (CTR)</div>
+          <div id="kpi-ctr-total" class="kpi-value">0%</div>
+          <div class="kpi-split">
+            <span class="split-pill split-lk">LK: <strong id="kpi-ctr-lk">0%</strong></span>
+            <span class="split-pill split-intl">INTL: <strong id="kpi-ctr-intl">0%</strong></span>
+          </div>
+        </article>
+      </section>
+
+      <!-- Row 2: 3 Product Cards Breakdown (Local vs International) -->
+      <section class="panel" aria-label="Product card clicks">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Product Cards — WhatsApp Clicks</h2>
+            <p class="panel-subtitle">Separate breakdown for all 3 cards (Local Sri Lanka vs International)</p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-lk"></span> Local (LK)</span>
+            <span class="legend-item"><span class="dot dot-intl"></span> International (INTL)</span>
+          </div>
+        </div>
+        <div id="cards-breakdown" class="cards-breakdown"></div>
+      </section>
+
+      <!-- Row 3: 7-Day Trend Chart -->
+      <section class="panel" aria-label="Last 7 days trend">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Last 7 Days — Local vs International Visitors</h2>
+            <p class="panel-subtitle">Daily visitor trend (Sri Lanka time UTC+5:30)</p>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="dot dot-lk"></span> Local</span>
+            <span class="legend-item"><span class="dot dot-intl"></span> International</span>
+          </div>
+        </div>
+        <div id="daily-chart" class="daily-chart"></div>
+      </section>
+
+      <!-- Row 4: Top Countries & Language Performance -->
+      <section class="two-col">
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Top Countries</h2>
+              <p class="panel-subtitle">Where your visitors &amp; clicks come from</p>
+            </div>
+          </div>
+          <div id="countries-list" class="table-list"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Language Breakdown</h2>
+              <p class="panel-subtitle">Tamil, English &amp; Sinhala engagement</p>
+            </div>
+          </div>
+          <div id="languages-list" class="table-list"></div>
+        </article>
+      </section>
+
+      <!-- Row 5: Recent WhatsApp Clicks Feed -->
+      <section class="panel" aria-label="Recent WhatsApp clicks">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">Recent WhatsApp Clicks</h2>
+            <p class="panel-subtitle">Latest 15 product clicks in this period</p>
+          </div>
+          <button type="button" id="reset-btn" class="danger-link">Reset All Stats</button>
+        </div>
+        <div id="recent-clicks" class="recent-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/viewers.js"></script>
+</body>
+</html>

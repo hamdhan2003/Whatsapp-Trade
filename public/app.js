@@ -87,6 +87,72 @@
   let activeSlideByOffer = {};
   let slideshowTimers = [];
 
+  // Anonymous per-session ID for deduplicated visitor count & live active heartbeat
+  function getSessionId() {
+    try {
+      let sid = sessionStorage.getItem("fx_sid");
+      if (sid && sid.length >= 8) return sid;
+      sid =
+        (typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID().replace(/-/g, "").slice(0, 20)
+          : Date.now().toString(36) + Math.random().toString(36).slice(2, 12));
+      sessionStorage.setItem("fx_sid", sid);
+      return sid;
+    } catch (_) {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    }
+  }
+
+  const sessionId = getSessionId();
+  let detectedCountryCode = "";
+
+  function sendTrack(payload, useBeacon) {
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+
+    const body = JSON.stringify({
+      sessionId: sessionId,
+      lang: currentLang,
+      regionHint: currentRegion,
+      countryHint: detectedCountryCode || (currentRegion === "LK" ? "LK" : "US"),
+      targetOffer: targetOfferId || "",
+      ...payload,
+    });
+
+    try {
+      if (useBeacon && navigator.sendBeacon) {
+        const blob = new Blob([body], { type: "application/json" });
+        if (navigator.sendBeacon("/api/track", blob)) return;
+      }
+      fetch("/api/track", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body,
+        keepalive: true,
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  function startAnalyticsTracking() {
+    if (window.location.protocol !== "http:" && window.location.protocol !== "https:") return;
+
+    sendTrack({ type: "visit" }, false);
+
+    let pingCount = 0;
+    const maxPings = 20; // Up to 10 minutes of active presence
+    const pingTimer = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      pingCount++;
+      sendTrack({ type: "ping" }, false);
+      if (pingCount >= maxPings) clearInterval(pingTimer);
+    }, 30000);
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && pingCount < maxPings) {
+        sendTrack({ type: "ping" }, false);
+      }
+    });
+  }
+
   function detectBrowserLang() {
     const langs =
       Array.isArray(navigator.languages) && navigator.languages.length
@@ -188,6 +254,7 @@
 
     if (!countryCode) return;
 
+    detectedCountryCode = countryCode;
     const detectedRegion = countryCode === "LK" ? "LK" : "INTL";
     try {
       sessionStorage.setItem("detected_region", detectedRegion);
@@ -227,6 +294,9 @@
   }
 
   function trackWhatsAppClick(offer, slide) {
+    const itemId = (slide && slide.itemId) || offer.id;
+    sendTrack({ type: "click", offerId: offer.id, itemId: itemId }, true);
+
     if (typeof window.fbq === "function") {
       window.fbq("track", "Contact", {
         content_name: (slide && slide.label && slide.label.en) || offer.title.en,
@@ -770,5 +840,7 @@
 
   initMetaPixel();
   render();
-  detectCountryByIP();
+  detectCountryByIP().finally(() => {
+    startAnalyticsTracking();
+  });
 })();

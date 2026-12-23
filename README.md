@@ -1,20 +1,17 @@
-# WhatsApp Poster Landing Page (Tamil / English / Sinhala + Auto IP LKR/USD)
+# Flexify WhatsApp Poster Landing Page + Live Viewers Analytics
 
-Single-page, ultra-fast, mobile-first & desktop-friendly landing page deployed on **Cloudflare Workers with Static Assets**.
+Single-page, ultra-fast trilingual (Tamil / English / Sinhala) WhatsApp landing page with automatic IP-based LKR/USD posters and a private 4-digit PIN-protected live analytics dashboard, deployed on **Cloudflare Workers with Static Assets**.
 
-## Project Structure
-- `public/` — Static landing page (`index.html`, `styles.css`, `app.js`, `config.js`, `_headers`, and WebP posters in `public/posters/`)
-- `src/worker.js` — Cloudflare Worker serving `/api/country` (0ms free edge GeoIP) and delegating static assets via `env.ASSETS`
-- `wrangler.jsonc` — Cloudflare Workers deployment config for `npx wrangler deploy`
+## Routes
+- `/` — Public landing page (auto IP LKR/USD + auto language + 3 poster cards + Card 2 slideshow)
+- `/viewers` — Private live analytics dashboard (unlinked, `noindex`, protected by 4-digit PIN)
+- `/api/country` — 0ms Cloudflare edge GeoIP country endpoint
+- `/api/track` — Silent visitor, active heartbeat & WhatsApp click tracking
 
-## Active Configuration (`public/config.js`)
-- **Hardcoded WhatsApp Number:** `070 148 5736` (`94701485736`)
-- **Automatic IP Country Detection:**
-  - **Sri Lanka IP (`LK`)** → Shows **LKR** posters and auto-selects visitor's browser/device language (`ta` / `si` / `en`).
-  - **Outside Sri Lanka IP (`INTL`)** → Shows **USD** posters and auto-opens in **English** (visitors can switch languages anytime).
-
-## Testing LKR & USD
-- **Force Sri Lanka (LKR):** `?currency=LKR` (or `?currency=LKR&lang=ta`, `?currency=LKR&lang=si`)
-- **Force International (USD):** `?currency=USD`
-- **Verify Cloudflare GeoIP:** `/api/country`
-- **Target Specific Offer for FB Ads:** `?offer=ecommerce`, `?offer=air-freshener`, `?offer=erp`
+## Private Dashboard (`/viewers`)
+- **Default 4-digit PIN:** `5736`
+- **Change PIN securely:** Cloudflare Dashboard → Worker `whatsapp-trade` → **Settings → Variables and Secrets → Add** → Type: **Secret**, Name: `VIEWERS_PIN`, Value: your 4 digits.
+- **Permanent Free Storage (Cloudflare D1 — 100,000 writes/day free):**
+  1. Cloudflare Dashboard → **Storage & Databases → D1 SQL Database → Create** (name: `whatsapp-trade-db`).
+  2. Open Worker `whatsapp-trade` → **Settings → Bindings → Add → D1 Database** → Variable name: `DB` → select `whatsapp-trade-db` → Save.
+  3. Tables auto-create automatically on the first visit! (Before D1 is attached, `/viewers` works automatically in memory mode.)

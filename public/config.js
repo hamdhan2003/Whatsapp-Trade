@@ -77,6 +77,7 @@ window.SITE_CONFIG = {
       poster: {
         LK: [
           {
+            itemId: "air-freshener",
             src: "posters/air-freshener-lkr.webp",
             label: {
               en: "Air Freshener Wholesale",
@@ -90,6 +91,7 @@ window.SITE_CONFIG = {
             },
           },
           {
+            itemId: "attar",
             src: "posters/attar-lkr.webp",
             label: {
               en: "Hirah Attar Wholesale",
@@ -105,6 +107,7 @@ window.SITE_CONFIG = {
         ],
         INTL: [
           {
+            itemId: "air-freshener",
             src: "posters/air-freshener-usd.webp",
             label: {
               en: "Air Freshener Wholesale",
@@ -118,6 +121,7 @@ window.SITE_CONFIG = {
             },
           },
           {
+            itemId: "attar",
             src: "posters/attar-usd.webp",
             label: {
               en: "Hirah Attar Wholesale",
